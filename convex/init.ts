@@ -28,10 +28,11 @@ const init = mutation({
       worldStatus.engineId,
     );
     if (shouldCreate) {
-      const toCreate = args.numAgents !== undefined ? args.numAgents : Descriptions.length;
+      // Phase 2: Only create Marco (the shopkeeper) as resident agent
+      const toCreate = args.numAgents !== undefined ? args.numAgents : 1;
       for (let i = 0; i < toCreate; i++) {
         await insertInput(ctx, worldStatus.worldId, 'createAgent', {
-          descriptionIndex: i % Descriptions.length,
+          descriptionIndex: 0, // Marco is at index 0
         });
       }
     }
