@@ -176,7 +176,11 @@ export function blockedWithPositions(position: Point, otherPositions: Point[], m
     return 'out of bounds';
   }
   for (const layer of map.objectTiles) {
-    if (layer[Math.floor(position.x)][Math.floor(position.y)] !== -1) {
+    const column = layer[Math.floor(position.x)];
+    if (column === undefined || column[Math.floor(position.y)] === undefined) {
+      return 'out of bounds';
+    }
+    if (column[Math.floor(position.y)] !== -1) {
       return 'world blocked';
     }
   }
