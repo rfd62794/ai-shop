@@ -1,5 +1,5 @@
 import { v } from 'convex/values';
-import { internalAction } from '../_generated/server';
+import { internalAction, internalQuery } from '../_generated/server';
 import { WorldMap, serializedWorldMap } from './worldMap';
 import { rememberConversation } from '../agent/memory';
 import { GameId, agentId, conversationId, playerId } from './ids';
@@ -103,6 +103,10 @@ export const agentDoSomething = internalAction({
     const { player, agent } = args;
     const map = new WorldMap(args.map);
     const now = Date.now();
+    const isShopkeeper = await ctx.runQuery(internal.aiTown.agentOperations.getAgentIsShopkeeper, {
+      worldId: args.worldId,
+      agentId: agent.id,
+    });
     // Don't try to start a new conversation if we were just in one.
     const justLeftConversation =
       agent.lastConversation && now < agent.lastConversation + CONVERSATION_COOLDOWN;
@@ -120,7 +124,7 @@ export const agentDoSomething = internalAction({
           args: {
             operationId: args.operationId,
             agentId: agent.id,
-            destination: wanderDestination(map),
+            destination: wanderDestination(map, isShopkeeper),
           },
         });
         return;
@@ -169,8 +173,24 @@ export const agentDoSomething = internalAction({
   },
 });
 
-function wanderDestination(worldMap: WorldMap) {
-  // Wander someonewhere at least one tile away from the edge.
+export const getAgentIsShopkeeper = internalQuery({
+  args: { worldId: v.id('worlds'), agentId },
+  handler: async (ctx, args) => {
+    const desc = await ctx.db
+      .query('agentDescriptions')
+      .withIndex('worldId', (q) => q.eq('worldId', args.worldId).eq('agentId', args.agentId))
+      .first();
+    return desc?.identity.toLowerCase().includes('shopkeeper') ?? false;
+  },
+});
+
+function wanderDestination(worldMap: WorldMap, isShopkeeper = false) {
+  if (isShopkeeper) {
+    return {
+      x: 1 + Math.floor(Math.random() * (worldMap.width - 2)),
+      y: Math.floor(Math.random() * 3),
+    };
+  }
   return {
     x: 1 + Math.floor(Math.random() * (worldMap.width - 2)),
     y: 1 + Math.floor(Math.random() * (worldMap.height - 2)),

@@ -119,15 +119,19 @@ export const agentInputs = {
   createAgent: inputHandler({
     args: {
       descriptionIndex: v.number(),
+      customIdentity: v.optional(v.string()),
+      customPlan: v.optional(v.string()),
     },
     handler: (game, now, args) => {
       const description = Descriptions[args.descriptionIndex];
+      const identity = args.customIdentity ?? description.identity;
+      const plan = args.customPlan ?? description.plan;
       const playerId = Player.join(
         game,
         now,
         description.name,
         description.character,
-        description.identity,
+        identity,
       );
       const agentId = game.allocId('agents');
       game.world.agents.set(
@@ -145,8 +149,8 @@ export const agentInputs = {
         agentId,
         new AgentDescription({
           agentId: agentId,
-          identity: description.identity,
-          plan: description.plan,
+          identity,
+          plan,
         }),
       );
       return { agentId };

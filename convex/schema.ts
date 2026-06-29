@@ -21,6 +21,13 @@ export default defineSchema({
     .index('conversationId', ['worldId', 'conversationId'])
     .index('messageUuid', ['conversationId', 'messageUuid']),
 
+  environmentState: defineTable({
+    worldId: v.id('worlds'),
+    items: v.array(v.string()),
+    floorIsWet: v.boolean(),
+    customerQueueLength: v.number(),
+  }).index('by_worldId', ['worldId']),
+
   ...agentTables,
   ...aiTownTables,
   ...engineTables,

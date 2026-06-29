@@ -80,6 +80,12 @@ async function getOrCreateDefaultWorld(ctx: MutationCtx) {
     objectTiles: map.objmap,
     animatedSprites: map.animatedsprites,
   });
+  await ctx.db.insert('environmentState', {
+    worldId,
+    items: ['register', 'bags', 'price_gun'],
+    floorIsWet: false,
+    customerQueueLength: 0,
+  });
   await ctx.scheduler.runAfter(0, internal.aiTown.main.runStep, {
     worldId,
     generationNumber: engine.generationNumber,
